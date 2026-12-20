@@ -40,8 +40,8 @@ to `created`; `createdAt` is generated when omitted. `metadata` is arbitrary JSO
 and can hold the host's complete session snapshot. A null `expectedRevision`
 allows an owner-controlled upsert; a number enforces CAS (`0` creates). Identical
 repeated session content is idempotent. A store has one active owner; another
-open of the same database returns `store_in_use`. Existing foreign/legacy schemas
-are rejected as `incompatible_schema` without migration.
+open of the same database returns `store_in_use`. Opening an incompatible database
+returns `incompatible_schema` and leaves its schema unchanged.
 Timestamps use RFC3339 and are normalized to UTC before persistence. UTC calendar
 years must be 0001–9999, matching .NET DateTimeOffset.
 

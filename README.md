@@ -6,9 +6,10 @@ Embeddable Rust storage for audio sessions, transcript revisions and results lin
 to exact source revisions. Version `0.2.0-alpha.1`, native ABI `1`, MIT license.
 
 The first backend uses SQLite through SeaORM 2, FTS5 for current transcript text,
-and immutable PCM16 files for audio. Core processing, meeting analysis, Notes and
-application interfaces belong to other packages. Data has no dependency on the
-Sonatry.Core runtime, .NET or Node.js.
+and immutable PCM16 files for audio. To transcribe new audio, use [Sonatry.Core](https://github.com/ToxaKZ/Sonatry.Core).
+Data works independently. An app can reopen a meeting, search its transcript
+and play audio without starting a recognizer. Both [.NET](https://github.com/ToxaKZ/Sonatry.Net#embed-data)
+and [Node.js](https://github.com/ToxaKZ/Sonatry.Node#save-results-and-read-audio) expose the storage API.
 
 ## Build and run
 
@@ -55,8 +56,8 @@ storage calls block and must run away from a UI or JavaScript event loop.
 
 Audio files are flushed before their index is committed. Reopen removes owned
 orphan/partial files and reports missing or damaged committed chunks. Transcript
-data remains readable when audio is unavailable. Existing legacy or foreign
-database schemas are rejected without migration; import into a separate file.
+data remains readable when audio is unavailable. Data rejects incompatible database
+schemas without modifying them. Use a separate database for each archive.
 
 ## Limits and verification
 
@@ -67,7 +68,7 @@ Unicode61 tokenizer and FTS5 query syntax; it does not provide Russian stemming.
 
 Tests exercise persistence, revision history, rollback including FTS/change-feed,
 scope/source filtering before pagination, context references, audio ranges during
-append, idempotent WAV import, recovery, exclusive ownership, legacy schema
-protection and the C ABI's caller-owned buffers. Database and audio files contain
+append, idempotent WAV import, recovery, exclusive ownership, rejection of
+incompatible schemas and the C ABI's caller-owned buffers. Database and audio files contain
 user data; the embedding host controls filesystem access, permissions, retention
 and encryption. The library does not log requests or content.
